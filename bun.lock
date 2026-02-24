@@ -13,6 +13,7 @@
       "name": "@gym/simulator-hone",
       "version": "0.0.0",
       "dependencies": {
+        "@effect/atom-react": "^4.0.0-beta.12",
         "@gym/elements-db": "workspace:*",
         "@gym/gymnast-body": "workspace:*",
         "@gym/routine-composer": "workspace:*",
@@ -22,6 +23,7 @@
         "effect": "beta",
         "react": "latest",
         "react-dom": "latest",
+        "scheduler": "^0.27.0",
         "three": "latest",
       },
       "devDependencies": {
@@ -124,6 +126,8 @@
     "@babel/types": ["@babel/types@7.29.0", "", { "dependencies": { "@babel/helper-string-parser": "^7.27.1", "@babel/helper-validator-identifier": "^7.28.5" } }, "sha512-LwdZHpScM4Qz8Xw2iKSzS+cfglZzJGvofQICy7W7v4caru4EaAmyUuO6BGrbyQ2mYV11W0U8j5mBhd14dd3B0A=="],
 
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.12.0", "", {}, "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow=="],
+
+    "@effect/atom-react": ["@effect/atom-react@4.0.0-beta.12", "", { "peerDependencies": { "effect": "^4.0.0-beta.12", "react": "^19.2.4", "scheduler": "*" } }, "sha512-9S/9uDBQ/DPt8pk4nrjE2yoaLPuezvS4WFyz2LaEtp3pxZJYLFctdXK10f/FyZeyvuM3EiAdoHIeMA67PkZX9Q=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.27.3", "", { "os": "aix", "cpu": "ppc64" }, "sha512-9fJMTNFTWZMh5qwrBItuziu834eOCUcEqymSH7pY+zoMVEZg3gcPuBNxH1EvfVYe9h0x/Ptw8KBzv7qxb7l8dg=="],
 

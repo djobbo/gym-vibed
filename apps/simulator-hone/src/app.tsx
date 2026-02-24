@@ -1,40 +1,38 @@
-import { useRef, useState, useCallback, Suspense } from "react"
+import { useRef, useCallback, Suspense } from "react"
 import { useFrame } from "@react-three/fiber"
+import { useAtom, useAtomValue, useAtomSet } from "@effect/atom-react"
 import type { GymnastHandle } from "@gym/gymnast-body"
 import { getAllElements } from "@gym/elements-db"
-import type { Element } from "@gym/elements-db"
-import {
-  composeProgram,
-  createSimState,
-  tick,
-  type Program,
-  type SimulationState,
-  type RunnerCallbacks,
-} from "@gym/routine-composer"
+import { createSimState, type RunnerCallbacks } from "@gym/routine-composer"
+import { tick } from "@gym/routine-composer"
 import { Scene } from "./features/viewport/scene"
 import { PlaybackControls } from "./features/controls/playback-controls"
 import { ElementPicker } from "./features/controls/element-picker"
 import { RoutineTimeline } from "./features/timeline/routine-timeline"
+import {
+  routineIdsAtom,
+  programAtom,
+  simStateAtom,
+  speedAtom,
+  followCameraAtom,
+} from "./atoms"
 
 const ALL_ELEMENTS = getAllElements()
 
 function SimulationDriver({
   gymnastRef,
-  programRef,
-  simStateRef,
-  onStateChange,
 }: {
   gymnastRef: React.RefObject<GymnastHandle | null>
-  programRef: React.RefObject<Program | null>
-  simStateRef: React.MutableRefObject<SimulationState>
-  onStateChange: (state: SimulationState) => void
 }) {
+  const program = useAtomValue(programAtom)
+  const [simState, setSimState] = useAtom(simStateAtom)
   const frameCountRef = useRef(0)
+  const stateRef = useRef(simState)
+  stateRef.current = simState
 
   useFrame((_, delta) => {
     const gymnast = gymnastRef.current
-    const program = programRef.current
-    if (!gymnast || !program || !simStateRef.current.playing) return
+    if (!gymnast || !stateRef.current.playing) return
 
     const callbacks: RunnerCallbacks = {
       getBarAngle: gymnast.getBarAngle,
@@ -44,12 +42,12 @@ function SimulationDriver({
       setGrip: gymnast.setGrip,
     }
 
-    const newState = tick(program, simStateRef.current, delta * 1000, callbacks)
-    simStateRef.current = newState
+    const newState = tick(program, stateRef.current, delta * 1000, callbacks)
+    stateRef.current = newState
 
     frameCountRef.current++
     if (frameCountRef.current % 10 === 0) {
-      onStateChange({ ...newState })
+      setSimState(newState)
     }
   })
 
@@ -58,58 +56,42 @@ function SimulationDriver({
 
 export function App() {
   const gymnastRef = useRef<GymnastHandle>(null)
-  const [routineIds, setRoutineIds] = useState<ReadonlyArray<string>>(["hang"])
-  const [program, setProgram] = useState<Program>(() => composeProgram(["hang"]))
-  const programRef = useRef<Program>(program)
-  programRef.current = program
 
-  const simStateRef = useRef<SimulationState>(createSimState())
-  const [displayState, setDisplayState] = useState<SimulationState>(createSimState())
-  const [speed, setSpeed] = useState(1)
-  const [followCamera, setFollowCamera] = useState(false)
-
-  const recompile = useCallback((ids: ReadonlyArray<string>) => {
-    const p = composeProgram(ids)
-    setProgram(p)
-    programRef.current = p
-  }, [])
+  const program = useAtomValue(programAtom)
+  const [simState, setSimState] = useAtom(simStateAtom)
+  const setRoutineIds = useAtomSet(routineIdsAtom)
+  const [speed, setSpeed] = useAtom(speedAtom)
+  const [followCamera, setFollowCamera] = useAtom(followCameraAtom)
 
   const addElement = useCallback(
     (id: string) => {
-      const next = [...routineIds, id]
-      setRoutineIds(next)
-      recompile(next)
+      setRoutineIds((ids) => [...ids, id])
     },
-    [routineIds, recompile],
+    [setRoutineIds],
   )
 
   const removeElement = useCallback(
     (index: number) => {
-      const next = routineIds.filter((_, i) => i !== index)
-      setRoutineIds(next)
-      recompile(next)
+      setRoutineIds((ids) => ids.filter((_, i) => i !== index))
     },
-    [routineIds, recompile],
+    [setRoutineIds],
   )
 
   const handlePlay = useCallback(() => {
-    simStateRef.current = { ...simStateRef.current, playing: true }
-    setDisplayState({ ...simStateRef.current })
-  }, [])
+    setSimState((s) => ({ ...s, playing: true }))
+  }, [setSimState])
 
   const handlePause = useCallback(() => {
-    simStateRef.current = { ...simStateRef.current, playing: false }
-    setDisplayState({ ...simStateRef.current })
-  }, [])
+    setSimState((s) => ({ ...s, playing: false }))
+  }, [setSimState])
 
   const handleReset = useCallback(() => {
-    simStateRef.current = createSimState()
-    setDisplayState(createSimState())
+    setSimState(createSimState())
     gymnastRef.current?.reset()
-  }, [])
+  }, [setSimState])
 
   const handleStep = useCallback(() => {
-    if (!gymnastRef.current || !programRef.current) return
+    if (!gymnastRef.current) return
     const gymnast = gymnastRef.current
     const callbacks: RunnerCallbacks = {
       getBarAngle: gymnast.getBarAngle,
@@ -118,21 +100,17 @@ export function App() {
       setPose: gymnast.setPose,
       setGrip: gymnast.setGrip,
     }
-    const newState = tick(
-      programRef.current,
-      { ...simStateRef.current, playing: true },
-      16.67,
-      callbacks,
-    )
-    simStateRef.current = { ...newState, playing: false }
-    setDisplayState({ ...newState, playing: false })
-  }, [])
+    setSimState((s) => {
+      const newState = tick(program, { ...s, playing: true }, 16.67, callbacks)
+      return { ...newState, playing: false }
+    })
+  }, [setSimState, program])
 
   const currentElement =
-    program.steps[displayState.currentElementIndex]?.name ?? ""
+    program.steps[simState.currentElementIndex]?.name ?? ""
   const currentPhase =
-    program.steps[displayState.currentElementIndex]?.phases[
-      displayState.currentPhaseIndex
+    program.steps[simState.currentElementIndex]?.phases[
+      simState.currentPhaseIndex
     ]?.name ?? ""
 
   return (
@@ -147,20 +125,13 @@ export function App() {
         <Scene
           gymnastRef={gymnastRef}
           followCamera={followCamera}
-          driverSlot={
-            <SimulationDriver
-              gymnastRef={gymnastRef}
-              programRef={programRef}
-              simStateRef={simStateRef}
-              onStateChange={setDisplayState}
-            />
-          }
+          driverSlot={<SimulationDriver gymnastRef={gymnastRef} />}
         />
       </Suspense>
 
       <RoutineTimeline
         steps={program.steps}
-        currentIndex={displayState.currentElementIndex}
+        currentIndex={simState.currentElementIndex}
         onRemove={removeElement}
         errors={program.errors}
       />
@@ -168,7 +139,7 @@ export function App() {
       <ElementPicker elements={ALL_ELEMENTS} onAdd={addElement} />
 
       <PlaybackControls
-        playing={displayState.playing}
+        playing={simState.playing}
         onPlay={handlePlay}
         onPause={handlePause}
         onReset={handleReset}

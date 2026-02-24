@@ -9,8 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@gym/gymnast-body": "workspace:*",
+    "@effect/atom-react": "^4.0.0-beta.12",
     "@gym/elements-db": "workspace:*",
+    "@gym/gymnast-body": "workspace:*",
     "@gym/routine-composer": "workspace:*",
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
@@ -18,6 +19,7 @@
     "effect": "beta",
     "react": "latest",
     "react-dom": "latest",
+    "scheduler": "^0.27.0",
     "three": "latest"
   },
   "devDependencies": {

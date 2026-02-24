@@ -25,6 +25,8 @@ export type {
 export { getAllElements, getElementById, getElementsByApparatus } from "./registry"
 export { jt, symmetricPose } from "./helpers"
 
+export { ElementsDb, ElementsDbLive } from "./service"
+
 export { hang } from "./elements/hang"
 export { swing } from "./elements/swing"
 export { backGiant } from "./elements/back-giant"
