@@ -1,0 +1,4 @@
+{
+  "extends": "@gym/tsconfig/react.json",
+  "include": ["src"]
+}
