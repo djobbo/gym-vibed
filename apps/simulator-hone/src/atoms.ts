@@ -1,6 +1,9 @@
 import * as Atom from "effect/unstable/reactivity/Atom"
 import { composeProgram, createSimState } from "@gym/routine-composer"
 import type { Program, SimulationState } from "@gym/routine-composer"
+import type { Apparatus } from "@gym/elements-db"
+
+export const apparatusAtom = Atom.make<Apparatus>("high-bar")
 
 export const routineIdsAtom = Atom.make<ReadonlyArray<string>>(["hang"])
 

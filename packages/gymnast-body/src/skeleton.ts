@@ -122,42 +122,74 @@ export function getHangingPositions(barHeight: number) {
 
   let y = barHeight;
 
-  // Forearms hang from bar (top of forearm at bar height)
   y -= 0.11;
   positions["forearm-L"] = [-0.16, y, 0];
   positions["forearm-R"] = [0.16, y, 0];
   y -= 0.11 + GAP;
 
-  // Upper arms
   y -= 0.12;
   positions["upper-arm-L"] = [-0.16, y, 0];
   positions["upper-arm-R"] = [0.16, y, 0];
   y -= 0.12 + GAP;
 
-  // Torso upper
   y -= 0.14;
   const torsoUpperY = y;
   positions["torso-upper"] = [0, y, 0];
   y -= 0.14 + GAP;
 
-  // Head sits above torso upper
   positions["head"] = [0, torsoUpperY + 0.14 + GAP + 0.08, 0];
 
-  // Torso lower
   y -= 0.10;
   positions["torso-lower"] = [0, y, 0];
   y -= 0.10 + GAP;
 
-  // Thighs
   y -= 0.17;
   positions["thigh-L"] = [-0.07, y, 0];
   positions["thigh-R"] = [0.07, y, 0];
   y -= 0.17 + GAP;
 
-  // Shins
   y -= 0.18;
   positions["shin-L"] = [-0.07, y, 0];
   positions["shin-R"] = [0.07, y, 0];
+
+  return positions;
+}
+
+/**
+ * Returns the initial world-space positions for each segment,
+ * arranged in an upright standing pose with feet on the ground.
+ */
+export function getStandingPositions(groundY = 0) {
+  const positions: Record<string, [number, number, number]> = {};
+  const GAP = 0.02;
+
+  let y = groundY;
+
+  y += 0.18;
+  positions["shin-L"] = [-0.07, y, 0];
+  positions["shin-R"] = [0.07, y, 0];
+  y += 0.18 + GAP;
+
+  y += 0.17;
+  positions["thigh-L"] = [-0.07, y, 0];
+  positions["thigh-R"] = [0.07, y, 0];
+  y += 0.17 + GAP;
+
+  y += 0.10;
+  positions["torso-lower"] = [0, y, 0];
+  y += 0.10 + GAP;
+
+  y += 0.14;
+  const torsoUpperY = y;
+  positions["torso-upper"] = [0, y, 0];
+  y += 0.14 + GAP;
+
+  positions["head"] = [0, y + 0.08, 0];
+
+  positions["upper-arm-L"] = [-0.16, torsoUpperY - 0.04, 0];
+  positions["upper-arm-R"] = [0.16, torsoUpperY - 0.04, 0];
+  positions["forearm-L"] = [-0.16, torsoUpperY - 0.04 - 0.24 - GAP, 0];
+  positions["forearm-R"] = [0.16, torsoUpperY - 0.04 - 0.24 - GAP, 0];
 
   return positions;
 }

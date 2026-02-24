@@ -2,7 +2,8 @@ import { useRef, useCallback, Suspense } from "react"
 import { useFrame } from "@react-three/fiber"
 import { useAtom, useAtomValue, useAtomSet } from "@effect/atom-react"
 import type { GymnastHandle } from "@gym/gymnast-body"
-import { getAllElements } from "@gym/elements-db"
+import { getAllElements, getElementsByApparatus, APPARATUS_LABELS } from "@gym/elements-db"
+import type { Apparatus } from "@gym/elements-db"
 import { createSimState, type RunnerCallbacks } from "@gym/routine-composer"
 import { tick } from "@gym/routine-composer"
 import { Scene } from "./features/viewport/scene"
@@ -10,6 +11,7 @@ import { PlaybackControls } from "./features/controls/playback-controls"
 import { ElementPicker } from "./features/controls/element-picker"
 import { RoutineTimeline } from "./features/timeline/routine-timeline"
 import {
+  apparatusAtom,
   routineIdsAtom,
   programAtom,
   simStateAtom,
@@ -38,6 +40,8 @@ function SimulationDriver({
       getBarAngle: gymnast.getBarAngle,
       getAngularVelocity: gymnast.getAngularVelocity,
       getCenterOfMass: gymnast.getCenterOfMass,
+      getBodyAngle: gymnast.getBodyAngle,
+      getLinearVelocity: gymnast.getLinearVelocity,
       setPose: gymnast.setPose,
       setGrip: gymnast.setGrip,
     }
@@ -54,14 +58,30 @@ function SimulationDriver({
   return null
 }
 
+function defaultElementForApparatus(apparatus: Apparatus): string {
+  const elements = getElementsByApparatus(apparatus)
+  return elements[0]?.id ?? ""
+}
+
 export function App() {
   const gymnastRef = useRef<GymnastHandle>(null)
 
+  const [apparatus, setApparatus] = useAtom(apparatusAtom)
   const program = useAtomValue(programAtom)
   const [simState, setSimState] = useAtom(simStateAtom)
   const setRoutineIds = useAtomSet(routineIdsAtom)
   const [speed, setSpeed] = useAtom(speedAtom)
   const [followCamera, setFollowCamera] = useAtom(followCameraAtom)
+
+  const handleApparatusChange = useCallback(
+    (ap: Apparatus) => {
+      setApparatus(ap)
+      const defaultId = defaultElementForApparatus(ap)
+      setRoutineIds(defaultId ? [defaultId] : [])
+      setSimState(createSimState())
+    },
+    [setApparatus, setRoutineIds, setSimState],
+  )
 
   const addElement = useCallback(
     (id: string) => {
@@ -97,6 +117,8 @@ export function App() {
       getBarAngle: gymnast.getBarAngle,
       getAngularVelocity: gymnast.getAngularVelocity,
       getCenterOfMass: gymnast.getCenterOfMass,
+      getBodyAngle: gymnast.getBodyAngle,
+      getLinearVelocity: gymnast.getLinearVelocity,
       setPose: gymnast.setPose,
       setGrip: gymnast.setGrip,
     }
@@ -123,6 +145,7 @@ export function App() {
         }
       >
         <Scene
+          apparatus={apparatus}
           gymnastRef={gymnastRef}
           followCamera={followCamera}
           driverSlot={<SimulationDriver gymnastRef={gymnastRef} />}
@@ -136,7 +159,12 @@ export function App() {
         errors={program.errors}
       />
 
-      <ElementPicker elements={ALL_ELEMENTS} onAdd={addElement} />
+      <ElementPicker
+        elements={ALL_ELEMENTS}
+        selectedApparatus={apparatus}
+        onSelectApparatus={handleApparatusChange}
+        onAdd={addElement}
+      />
 
       <PlaybackControls
         playing={simState.playing}
@@ -151,6 +179,7 @@ export function App() {
         dScore={program.totalDifficulty}
         followCamera={followCamera}
         onToggleFollow={() => setFollowCamera((f) => !f)}
+        apparatus={APPARATUS_LABELS[apparatus]}
       />
     </div>
   )

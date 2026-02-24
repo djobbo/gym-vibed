@@ -1,4 +1,5 @@
 import type { Element } from "../types"
+import { HANG_BOTH } from "../types"
 import { symmetricPose } from "../helpers"
 
 export const stalder: Element = {
@@ -12,28 +13,28 @@ export const stalder: Element = {
     {
       name: "descend-pike",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: -2.5, knee: 0, stiffness: 400, damping: 60 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: -Math.PI * 0.5, direction: "ccw" },
     },
     {
       name: "deep-pike-bottom",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: -2.8, knee: 0, stiffness: 500, damping: 50 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: Math.PI * 0.3, direction: "cw" },
     },
     {
       name: "open-rise",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: -0.5, knee: 0, stiffness: 400, damping: 60 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: Math.PI * 0.7, direction: "cw" },
     },
     {
       name: "handstand",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0, knee: 0, stiffness: 300, damping: 70 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: Math.PI * 0.15, direction: "ccw" },
     },
   ],
-  entryCondition: { barAngleRange: [Math.PI * 0.7, Math.PI], grip: "both" },
-  exitState: { barAngleRange: [Math.PI * 0.7, Math.PI], grip: "both" },
+  entryCondition: { support: HANG_BOTH, barAngleRange: [Math.PI * 0.7, Math.PI] },
+  exitState: { support: HANG_BOTH, barAngleRange: [Math.PI * 0.7, Math.PI] },
 }

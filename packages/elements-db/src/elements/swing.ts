@@ -1,4 +1,5 @@
 import type { Element } from "../types"
+import { HANG_BOTH } from "../types"
 import { symmetricPose } from "../helpers"
 
 export const swing: Element = {
@@ -12,22 +13,22 @@ export const swing: Element = {
     {
       name: "hollow",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: -0.4, knee: 0, stiffness: 250, damping: 50 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: -Math.PI * 0.25, direction: "ccw" },
     },
     {
       name: "arch",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0.4, knee: 0, stiffness: 300, damping: 50 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: 0, direction: "cw" },
     },
     {
       name: "return",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0, knee: 0, stiffness: 200, damping: 60 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: 0.1, direction: "cw" },
     },
   ],
-  entryCondition: { barAngleRange: [-0.5, 0.5], grip: "both" },
-  exitState: { barAngleRange: [-0.5, 0.5], grip: "both" },
+  entryCondition: { support: HANG_BOTH, barAngleRange: [-0.5, 0.5] },
+  exitState: { support: HANG_BOTH, barAngleRange: [-0.5, 0.5] },
 }

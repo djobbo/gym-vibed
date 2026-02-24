@@ -1,4 +1,5 @@
 import type { Element } from "../types"
+import { HANG_BOTH } from "../types"
 import { symmetricPose } from "../helpers"
 
 export const hang: Element = {
@@ -20,10 +21,10 @@ export const hang: Element = {
         stiffness: 100,
         damping: 40,
       }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "duration", ms: 2000 },
     },
   ],
-  entryCondition: { barAngleRange: [-0.3, 0.3], grip: "both" },
-  exitState: { barAngleRange: [-0.3, 0.3], grip: "both" },
+  entryCondition: { support: HANG_BOTH, barAngleRange: [-0.3, 0.3] },
+  exitState: { support: HANG_BOTH, barAngleRange: [-0.3, 0.3] },
 }

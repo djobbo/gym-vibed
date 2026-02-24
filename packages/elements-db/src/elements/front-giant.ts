@@ -1,4 +1,5 @@
 import type { Element } from "../types"
+import { HANG_BOTH } from "../types"
 import { symmetricPose } from "../helpers"
 
 export const frontGiant: Element = {
@@ -12,34 +13,34 @@ export const frontGiant: Element = {
     {
       name: "descend-hollow",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0.2, knee: 0, stiffness: 300, damping: 60 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: Math.PI * 0.4, direction: "cw" },
     },
     {
       name: "tap-arch",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0.5, knee: 0, stiffness: 350, damping: 50 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: Math.PI * 0.55, direction: "cw" },
     },
     {
       name: "tap-open",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: -0.3, knee: 0, stiffness: 400, damping: 60 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: -Math.PI * 0.5, direction: "ccw" },
     },
     {
       name: "rise",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0, knee: 0, stiffness: 300, damping: 60 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: -Math.PI * 0.85, direction: "ccw" },
     },
     {
       name: "handstand",
       pose: symmetricPose({ shoulder: Math.PI, elbow: 0, hip: 0, knee: 0, stiffness: 250, damping: 70 }),
-      grip: "both",
+      support: HANG_BOTH,
       transition: { type: "bar-angle", threshold: -Math.PI * 0.15, direction: "cw" },
     },
   ],
-  entryCondition: { barAngleRange: [-Math.PI, -Math.PI * 0.7], grip: "both" },
-  exitState: { barAngleRange: [-Math.PI, -Math.PI * 0.7], grip: "both" },
+  entryCondition: { support: HANG_BOTH, barAngleRange: [-Math.PI, -Math.PI * 0.7] },
+  exitState: { support: HANG_BOTH, barAngleRange: [-Math.PI, -Math.PI * 0.7] },
 }

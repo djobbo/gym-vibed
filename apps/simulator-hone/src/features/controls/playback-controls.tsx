@@ -1,16 +1,17 @@
 interface PlaybackControlsProps {
-  playing: boolean;
-  onPlay: () => void;
-  onPause: () => void;
-  onReset: () => void;
-  onStep: () => void;
-  speed: number;
-  onSpeedChange: (speed: number) => void;
-  currentElement: string;
-  currentPhase: string;
-  dScore: number;
-  followCamera: boolean;
-  onToggleFollow: () => void;
+  playing: boolean
+  onPlay: () => void
+  onPause: () => void
+  onReset: () => void
+  onStep: () => void
+  speed: number
+  onSpeedChange: (speed: number) => void
+  currentElement: string
+  currentPhase: string
+  dScore: number
+  followCamera: boolean
+  onToggleFollow: () => void
+  apparatus?: string
 }
 
 export function PlaybackControls({
@@ -26,6 +27,7 @@ export function PlaybackControls({
   dScore,
   followCamera,
   onToggleFollow,
+  apparatus,
 }: PlaybackControlsProps) {
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-zinc-900/90 backdrop-blur border-t border-zinc-800 px-4 py-3">
@@ -83,6 +85,11 @@ export function PlaybackControls({
         </button>
 
         <div className="ml-auto flex items-center gap-4 text-sm">
+          {apparatus && (
+            <div className="text-zinc-500">
+              Apparatus: <span className="text-emerald-400 font-medium">{apparatus}</span>
+            </div>
+          )}
           <div className="text-zinc-500">
             Element: <span className="text-zinc-200">{currentElement || "-"}</span>
           </div>
@@ -95,5 +102,5 @@ export function PlaybackControls({
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,5 +1,6 @@
 import { Effect } from "effect"
 import type { Element } from "@gym/elements-db"
+import { gripFromSupport } from "@gym/elements-db"
 import { TransitionError } from "./errors"
 
 function rangesOverlap(
@@ -13,12 +14,24 @@ export const validateTransition = (
   from: Element,
   to: Element,
 ): Effect.Effect<void, TransitionError> => {
-  if (from.exitState.grip !== to.entryCondition.grip) {
+  if (from.apparatus !== to.apparatus) {
     return Effect.fail(
       new TransitionError(
         from.id,
         to.id,
-        `Grip mismatch: ${from.id} exits with "${from.exitState.grip}" but ${to.id} requires "${to.entryCondition.grip}"`,
+        `Apparatus mismatch: ${from.id} is on "${from.apparatus}" but ${to.id} is on "${to.apparatus}"`,
+      ),
+    )
+  }
+
+  const fromGrip = gripFromSupport(from.exitState.support)
+  const toGrip = gripFromSupport(to.entryCondition.support)
+  if (fromGrip !== toGrip) {
+    return Effect.fail(
+      new TransitionError(
+        from.id,
+        to.id,
+        `Support mismatch: ${from.id} exits with "${from.exitState.support.type}" but ${to.id} requires "${to.entryCondition.support.type}"`,
       ),
     )
   }

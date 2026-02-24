@@ -7,15 +7,11 @@ import {
   interactionGroups,
   type RapierRigidBody,
 } from "@react-three/rapier";
-import { SEGMENTS, JOINTS, getHangingPositions } from "./skeleton";
+import { SEGMENTS, JOINTS, getHangingPositions, getStandingPositions } from "./skeleton";
 import type { JointName, PoseMap, GripState } from "./types";
 
 const BAR_HEIGHT = 2.8;
 
-/**
- * Gymnast body segments belong to group 1 and only collide with group 0 (ground/bar).
- * This prevents body parts from colliding with each other and blowing up the sim.
- */
 const GYMNAST_GROUPS = interactionGroups([1], [0]);
 
 interface SegmentMeshProps {
@@ -38,12 +34,17 @@ export interface GymnastHandle {
   getBarAngle: () => number;
   getAngularVelocity: () => number;
   getCenterOfMass: () => [number, number, number];
+  getBodyAngle: () => number;
+  getLinearVelocity: () => [number, number, number];
   reset: () => void;
 }
 
+export type GymnastMode = "hanging" | "standing";
+
 interface GymnastProps {
   barHeight?: number;
-  barRef: RefObject<RapierRigidBody | null>;
+  barRef?: RefObject<RapierRigidBody | null>;
+  mode?: GymnastMode;
 }
 
 type BodyRef = RefObject<RapierRigidBody>;
@@ -141,10 +142,12 @@ function GripWiring({
 type MotorJointRef = RefObject<{ configureMotorPosition(pos: number, stiffness: number, damping: number): void; setLimits(min: number, max: number): void } | undefined>;
 
 export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
-  function Gymnast({ barHeight = BAR_HEIGHT, barRef }, ref) {
-    const positions = getHangingPositions(barHeight);
+  function Gymnast({ barHeight = BAR_HEIGHT, barRef, mode = "hanging" }, ref) {
+    const positions = mode === "hanging"
+      ? getHangingPositions(barHeight)
+      : getStandingPositions();
     const currentPose = useRef<PoseMap>({} as PoseMap);
-    const gripState = useRef<GripState>("both");
+    const gripState = useRef<GripState>(mode === "hanging" ? "both" : "none");
     const jointsMap = useRef<Record<JointName, MotorJointRef> | null>(null);
 
     const segmentRefs = useRef<Record<string, RefObject<RapierRigidBody | null>>>(
@@ -188,10 +191,36 @@ export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
       return [cx / totalMass, cy / totalMass, cz / totalMass];
     }, [segmentRefs]);
 
-    const reset = useCallback(() => {
+    const getBodyAngle = useCallback((): number => {
+      const torso = segmentRefs["torso-upper"]?.current;
+      if (!torso) return 0;
+      const rot = torso.rotation();
+      return 2 * Math.atan2(rot.z, rot.w);
+    }, [segmentRefs]);
+
+    const getLinearVelocity = useCallback((): [number, number, number] => {
+      let totalMass = 0;
+      let vx = 0, vy = 0, vz = 0;
       for (const seg of SEGMENTS) {
         const body = segmentRefs[seg.name]?.current;
-        const pos = positions[seg.name];
+        if (!body) continue;
+        const v = body.linvel();
+        vx += v.x * seg.mass;
+        vy += v.y * seg.mass;
+        vz += v.z * seg.mass;
+        totalMass += seg.mass;
+      }
+      if (totalMass === 0) return [0, 0, 0];
+      return [vx / totalMass, vy / totalMass, vz / totalMass];
+    }, [segmentRefs]);
+
+    const reset = useCallback(() => {
+      const resetPositions = mode === "hanging"
+        ? getHangingPositions(barHeight)
+        : getStandingPositions();
+      for (const seg of SEGMENTS) {
+        const body = segmentRefs[seg.name]?.current;
+        const pos = resetPositions[seg.name];
         if (body && pos) {
           body.setTranslation({ x: pos[0], y: pos[1], z: pos[2] }, true);
           body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
@@ -200,7 +229,8 @@ export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
         }
       }
       currentPose.current = {} as PoseMap;
-    }, [segmentRefs, positions]);
+      gripState.current = mode === "hanging" ? "both" : "none";
+    }, [segmentRefs, barHeight, mode]);
 
     useImperativeHandle(ref, () => ({
       setPose,
@@ -208,8 +238,10 @@ export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
       getBarAngle,
       getAngularVelocity,
       getCenterOfMass,
+      getBodyAngle,
+      getLinearVelocity,
       reset,
-    }), [setPose, getBarAngle, getAngularVelocity, getCenterOfMass, reset]);
+    }), [setPose, getBarAngle, getAngularVelocity, getCenterOfMass, getBodyAngle, getLinearVelocity, reset]);
 
     useFrame(() => {
       const pose = currentPose.current;
@@ -247,7 +279,7 @@ export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
 
         <JointWiring refs={segmentRefs} onReady={onJointsReady} />
 
-        {gripState.current === "both" && (
+        {barRef && gripState.current === "both" && (
           <GripWiring
             barRef={barRef}
             forearmLRef={segmentRefs["forearm-L"]!}
