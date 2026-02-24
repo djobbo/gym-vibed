@@ -1,11 +1,4 @@
-export { Gymnast, type GymnastHandle } from "./gymnast";
-export { SEGMENTS, JOINTS, getHangingPositions } from "./skeleton";
-export type {
-  JointName,
-  SegmentName,
-  SegmentDef,
-  JointDef,
-  JointTarget,
-  Pose,
-  GripState,
-} from "./types";
+export { Gymnast, type GymnastHandle } from "./gymnast"
+export { SEGMENTS, JOINTS, getHangingPositions } from "./skeleton"
+export type { SegmentName, SegmentDef, JointDef } from "./types"
+export type { JointName, JointTarget, PoseMap, GripState } from "./types"

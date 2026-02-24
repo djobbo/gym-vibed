@@ -1,5 +1,6 @@
-export type { Program, SimulationState, TransitionError, ProgramStep } from "./types";
-export { composeProgram } from "./composer";
-export { validateTransition, validateSequence } from "./validator";
-export { computeDScore, difficultyValue } from "./scoring";
-export { createSimState, tick, type RunnerCallbacks } from "./runner";
+export type { Program, SimulationState, RunnerCallbacks } from "./types"
+export { UnknownElementError, TransitionError } from "./errors"
+export { composeProgram } from "./composer"
+export { validateTransition, validateSequence } from "./validator"
+export { computeDScore, difficultyValue } from "./scoring"
+export { createSimState, tick } from "./runner"

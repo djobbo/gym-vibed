@@ -5,8 +5,10 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
+    "@gym/elements-db": "workspace:*",
     "@react-three/rapier": "latest",
     "@react-three/fiber": "latest",
+    "effect": "beta",
     "three": "latest",
     "react": "latest"
   },

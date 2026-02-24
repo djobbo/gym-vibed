@@ -1,10 +1,6 @@
-import type { Element } from "../types";
-import { symmetricPose } from "../helpers";
+import type { Element } from "../types"
+import { symmetricPose } from "../helpers"
 
-/**
- * Static hang below the bar. The starting position for most high bar work.
- * Arms extended above, body straight and relaxed.
- */
 export const hang: Element = {
   id: "hang",
   name: "Hang",
@@ -28,12 +24,6 @@ export const hang: Element = {
       transition: { type: "duration", ms: 2000 },
     },
   ],
-  entryCondition: {
-    barAngleRange: [-0.3, 0.3],
-    grip: "both",
-  },
-  exitState: {
-    barAngleRange: [-0.3, 0.3],
-    grip: "both",
-  },
-};
+  entryCondition: { barAngleRange: [-0.3, 0.3], grip: "both" },
+  exitState: { barAngleRange: [-0.3, 0.3], grip: "both" },
+}

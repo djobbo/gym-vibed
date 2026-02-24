@@ -1,10 +1,10 @@
-import type { Element } from "@gym/elements-db";
+import type { Element } from "@gym/elements-db"
 
 interface RoutineTimelineProps {
-  steps: Element[];
-  currentIndex: number;
-  onRemove: (index: number) => void;
-  errors: string[];
+  steps: ReadonlyArray<Element>
+  currentIndex: number
+  onRemove: (index: number) => void
+  errors: ReadonlyArray<string>
 }
 
 const DIFFICULTY_COLORS: Record<string, string> = {
@@ -17,7 +17,7 @@ const DIFFICULTY_COLORS: Record<string, string> = {
   G: "border-purple-500",
   H: "border-purple-600",
   I: "border-pink-600",
-};
+}
 
 export function RoutineTimeline({
   steps,
@@ -35,7 +35,7 @@ export function RoutineTimeline({
           Add elements from the right panel to build a routine
         </p>
       </div>
-    );
+    )
   }
 
   return (
@@ -88,5 +88,5 @@ export function RoutineTimeline({
         </div>
       )}
     </div>
-  );
+  )
 }

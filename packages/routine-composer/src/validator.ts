@@ -1,48 +1,54 @@
-import type { Element } from "@gym/elements-db";
-import type { TransitionError } from "./types";
+import { Effect } from "effect"
+import type { Element } from "@gym/elements-db"
+import { TransitionError } from "./errors"
 
-/**
- * Checks whether two angle ranges overlap.
- */
-function rangesOverlap(a: [number, number], b: [number, number]): boolean {
-  return a[0] <= b[1] && b[0] <= a[1];
+function rangesOverlap(
+  a: readonly [number, number],
+  b: readonly [number, number],
+): boolean {
+  return a[0] <= b[1] && b[0] <= a[1]
 }
 
-/**
- * Validates that the exit state of `from` is compatible with the entry
- * condition of `to`. Returns null if valid, or a TransitionError.
- */
-export function validateTransition(
+export const validateTransition = (
   from: Element,
   to: Element,
-): TransitionError | null {
+): Effect.Effect<void, TransitionError> => {
   if (from.exitState.grip !== to.entryCondition.grip) {
-    return {
-      fromElement: from.id,
-      toElement: to.id,
-      reason: `Grip mismatch: ${from.id} exits with "${from.exitState.grip}" but ${to.id} requires "${to.entryCondition.grip}"`,
-    };
+    return Effect.fail(
+      new TransitionError(
+        from.id,
+        to.id,
+        `Grip mismatch: ${from.id} exits with "${from.exitState.grip}" but ${to.id} requires "${to.entryCondition.grip}"`,
+      ),
+    )
   }
 
   if (!rangesOverlap(from.exitState.barAngleRange, to.entryCondition.barAngleRange)) {
-    return {
-      fromElement: from.id,
-      toElement: to.id,
-      reason: `Bar angle mismatch: ${from.id} exits at [${from.exitState.barAngleRange}] but ${to.id} requires [${to.entryCondition.barAngleRange}]`,
-    };
+    return Effect.fail(
+      new TransitionError(
+        from.id,
+        to.id,
+        `Bar angle mismatch: ${from.id} exits at [${from.exitState.barAngleRange}] but ${to.id} requires [${to.entryCondition.barAngleRange}]`,
+      ),
+    )
   }
 
-  return null;
+  return Effect.void
 }
 
-/**
- * Validates an entire sequence of elements, returning all transition errors.
- */
-export function validateSequence(elements: Element[]): TransitionError[] {
-  const errors: TransitionError[] = [];
+export const validateSequence = (
+  elements: ReadonlyArray<Element>,
+): ReadonlyArray<TransitionError> => {
+  const errors: TransitionError[] = []
   for (let i = 0; i < elements.length - 1; i++) {
-    const err = validateTransition(elements[i]!, elements[i + 1]!);
-    if (err) errors.push(err);
+    Effect.runSync(
+      validateTransition(elements[i]!, elements[i + 1]!).pipe(
+        Effect.catch((e: TransitionError) => {
+          errors.push(e)
+          return Effect.void
+        }),
+      ),
+    )
   }
-  return errors;
+  return errors
 }

@@ -415,14 +415,13 @@ Frontend client apps MUST use:
 
 - **`@tanstack/start`** — framework (latest version)
 - **`react`** — UI library (latest version)
-- **`@effect-atom/atom-react`** — reactive state management
+- **`@effect/atom-react`** — reactive state management
 - **`effect` `HttpClient`** — for making requests to the API
 
-State management with `@effect-atom/atom-react`:
+State management with `@effect/atom-react`:
 
 ```tsx
-import { Atom } from "@effect-atom/atom";
-import { useAtom } from "@effect-atom/atom-react";
+import { Atom, useAtom } from "@effect/atom-react";
 
 const countAtom = Atom.make(0);
 

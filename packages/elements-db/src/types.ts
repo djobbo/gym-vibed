@@ -1,55 +1,99 @@
-export type JointName =
-  | "neck"
-  | "shoulder-L"
-  | "shoulder-R"
-  | "elbow-L"
-  | "elbow-R"
-  | "hip-L"
-  | "hip-R"
-  | "knee-L"
-  | "knee-R";
+import { Schema } from "effect"
 
-export type GripState = "both" | "left" | "right" | "none";
+export const JointName = Schema.Literals([
+  "neck",
+  "shoulder-L",
+  "shoulder-R",
+  "elbow-L",
+  "elbow-R",
+  "hip-L",
+  "hip-R",
+  "knee-L",
+  "knee-R",
+])
+export type JointName = typeof JointName.Type
 
-export type Difficulty = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I";
+export const GripState = Schema.Literals(["both", "left", "right", "none"])
+export type GripState = typeof GripState.Type
 
-export type Apparatus = "high-bar";
+export const Difficulty = Schema.Literals(["A", "B", "C", "D", "E", "F", "G", "H", "I"])
+export type Difficulty = typeof Difficulty.Type
 
-export interface JointTarget {
-  angle: number;
-  stiffness: number;
-  damping: number;
-}
+export const Apparatus = Schema.Literal("high-bar")
+export type Apparatus = typeof Apparatus.Type
 
-export type PoseMap = Partial<Record<JointName, JointTarget>>;
+export const JointTarget = Schema.Struct({
+  angle: Schema.Number,
+  stiffness: Schema.Number,
+  damping: Schema.Number,
+})
+export type JointTarget = typeof JointTarget.Type
 
-export type TransitionCondition =
-  | { type: "bar-angle"; threshold: number; direction: "cw" | "ccw" }
-  | { type: "angular-velocity"; min: number }
-  | { type: "height"; threshold: number; comparison: "above" | "below" }
-  | { type: "duration"; ms: number };
+export const PoseMap = Schema.Record(JointName, JointTarget)
+export type PoseMap = typeof PoseMap.Type
 
-export interface Phase {
-  name: string;
-  pose: PoseMap;
-  grip: GripState;
-  transition: TransitionCondition;
-}
+export const BarAngleTransition = Schema.Struct({
+  type: Schema.tag("bar-angle"),
+  threshold: Schema.Number,
+  direction: Schema.Literals(["cw", "ccw"]),
+})
 
-export interface Element {
-  id: string;
-  name: string;
-  figCode: string;
-  difficulty: Difficulty;
-  apparatus: Apparatus;
-  description: string;
-  phases: Phase[];
-  entryCondition: {
-    barAngleRange: [number, number];
-    grip: GripState;
-  };
-  exitState: {
-    barAngleRange: [number, number];
-    grip: GripState;
-  };
-}
+export const AngularVelocityTransition = Schema.Struct({
+  type: Schema.tag("angular-velocity"),
+  min: Schema.Number,
+})
+
+export const HeightTransition = Schema.Struct({
+  type: Schema.tag("height"),
+  threshold: Schema.Number,
+  comparison: Schema.Literals(["above", "below"]),
+})
+
+export const DurationTransition = Schema.Struct({
+  type: Schema.tag("duration"),
+  ms: Schema.Number,
+})
+
+export const TransitionCondition = Schema.Union([
+  BarAngleTransition,
+  AngularVelocityTransition,
+  HeightTransition,
+  DurationTransition,
+])
+export type TransitionCondition = typeof TransitionCondition.Type
+
+export const Phase = Schema.Struct({
+  name: Schema.String,
+  pose: PoseMap,
+  grip: GripState,
+  transition: TransitionCondition,
+})
+export type Phase = typeof Phase.Type
+
+export const BarAngleRange = Schema.Tuple([Schema.Number, Schema.Number])
+export type BarAngleRange = typeof BarAngleRange.Type
+
+export const EntryCondition = Schema.Struct({
+  barAngleRange: BarAngleRange,
+  grip: GripState,
+})
+export type EntryCondition = typeof EntryCondition.Type
+
+export const ExitState = Schema.Struct({
+  barAngleRange: BarAngleRange,
+  grip: GripState,
+})
+export type ExitState = typeof ExitState.Type
+
+export const Element = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  figCode: Schema.String,
+  difficulty: Difficulty,
+  apparatus: Apparatus,
+  description: Schema.String,
+  phases: Schema.Array(Phase),
+  entryCondition: EntryCondition,
+  exitState: ExitState,
+})
+export type Element = typeof Element.Type

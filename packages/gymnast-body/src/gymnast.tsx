@@ -8,7 +8,7 @@ import {
   type RapierRigidBody,
 } from "@react-three/rapier";
 import { SEGMENTS, JOINTS, getHangingPositions } from "./skeleton";
-import type { JointName, Pose, GripState } from "./types";
+import type { JointName, PoseMap, GripState } from "./types";
 
 const BAR_HEIGHT = 2.8;
 
@@ -19,7 +19,7 @@ const BAR_HEIGHT = 2.8;
 const GYMNAST_GROUPS = interactionGroups([1], [0]);
 
 interface SegmentMeshProps {
-  size: [number, number, number];
+  size: readonly [number, number, number];
   color: string;
 }
 
@@ -33,7 +33,7 @@ function SegmentMesh({ size, color }: SegmentMeshProps) {
 }
 
 export interface GymnastHandle {
-  setPose: (pose: Pose) => void;
+  setPose: (pose: PoseMap) => void;
   setGrip: (grip: GripState) => void;
   getBarAngle: () => number;
   getAngularVelocity: () => number;
@@ -143,7 +143,7 @@ type MotorJointRef = RefObject<{ configureMotorPosition(pos: number, stiffness: 
 export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
   function Gymnast({ barHeight = BAR_HEIGHT, barRef }, ref) {
     const positions = getHangingPositions(barHeight);
-    const currentPose = useRef<Pose>({});
+    const currentPose = useRef<PoseMap>({} as PoseMap);
     const gripState = useRef<GripState>("both");
     const jointsMap = useRef<Record<JointName, MotorJointRef> | null>(null);
 
@@ -155,7 +155,7 @@ export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
       jointsMap.current = joints;
     }, []);
 
-    const setPose = useCallback((pose: Pose) => {
+    const setPose = useCallback((pose: PoseMap) => {
       currentPose.current = pose;
     }, []);
 
@@ -199,7 +199,7 @@ export const Gymnast = forwardRef<GymnastHandle, GymnastProps>(
           body.setAngvel({ x: 0, y: 0, z: 0 }, true);
         }
       }
-      currentPose.current = {};
+      currentPose.current = {} as PoseMap;
     }, [segmentRefs, positions]);
 
     useImperativeHandle(ref, () => ({

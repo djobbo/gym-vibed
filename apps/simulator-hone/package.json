@@ -15,6 +15,7 @@
     "@react-three/drei": "latest",
     "@react-three/fiber": "latest",
     "@react-three/rapier": "latest",
+    "effect": "beta",
     "react": "latest",
     "react-dom": "latest",
     "three": "latest"

@@ -1,8 +1,8 @@
-import type { Element } from "@gym/elements-db";
+import type { Element } from "@gym/elements-db"
 
 interface ElementPickerProps {
-  elements: Element[];
-  onAdd: (elementId: string) => void;
+  elements: ReadonlyArray<Element>
+  onAdd: (elementId: string) => void
 }
 
 const DIFFICULTY_COLORS: Record<string, string> = {
@@ -15,7 +15,7 @@ const DIFFICULTY_COLORS: Record<string, string> = {
   G: "bg-purple-700",
   H: "bg-purple-800",
   I: "bg-pink-800",
-};
+}
 
 export function ElementPicker({ elements, onAdd }: ElementPickerProps) {
   return (
@@ -50,5 +50,5 @@ export function ElementPicker({ elements, onAdd }: ElementPickerProps) {
         ))}
       </div>
     </div>
-  );
+  )
 }

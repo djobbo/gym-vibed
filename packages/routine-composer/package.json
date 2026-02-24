@@ -5,7 +5,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
-    "@gym/elements-db": "workspace:*"
+    "@gym/elements-db": "workspace:*",
+    "effect": "beta"
   },
   "devDependencies": {
     "@gym/tsconfig": "workspace:*",

@@ -1,27 +1,24 @@
-import type { Element, Phase, GripState } from "@gym/elements-db";
-
-export interface ProgramStep {
-  element: Element;
-  phaseIndex: number;
-}
+import type { Element, GripState, PoseMap } from "@gym/elements-db"
 
 export interface Program {
-  steps: Element[];
-  totalDifficulty: number;
-  errors: string[];
-}
-
-export interface TransitionError {
-  fromElement: string;
-  toElement: string;
-  reason: string;
+  readonly steps: ReadonlyArray<Element>
+  readonly totalDifficulty: number
+  readonly errors: ReadonlyArray<string>
 }
 
 export interface SimulationState {
-  currentElementIndex: number;
-  currentPhaseIndex: number;
-  elapsed: number;
-  phaseStartTime: number;
-  playing: boolean;
-  grip: GripState;
+  readonly currentElementIndex: number
+  readonly currentPhaseIndex: number
+  readonly elapsed: number
+  readonly phaseStartTime: number
+  readonly playing: boolean
+  readonly grip: GripState
+}
+
+export interface RunnerCallbacks {
+  readonly getBarAngle: () => number
+  readonly getAngularVelocity: () => number
+  readonly getCenterOfMass: () => [number, number, number]
+  readonly setPose: (pose: PoseMap) => void
+  readonly setGrip: (grip: GripState) => void
 }
