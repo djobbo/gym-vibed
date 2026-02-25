@@ -15,15 +15,39 @@ interface ViewportProps {
 
 function SceneContent({ element, playheadMs }: ViewportProps) {
   const timeInElement = Math.min(playheadMs, element.duration)
-  const pose = interpolateKeyframes(element.keyframes, timeInElement, element.interpolation)
+  const pose = interpolateKeyframes(
+    element.keyframes,
+    timeInElement,
+    element.interpolation,
+  )
   const needsBar = apparatusNeedsBar(element.apparatus)
   return (
     <>
       {needsBar && <HighBar />}
       <Ground />
-      <Gymnast pose={pose} mode={needsBar ? "hanging" : "standing"} barHeight={2.8} />
-      <Grid position={[0, 0.01, 0]} args={[20, 20]} cellSize={0.5} cellThickness={0.5} cellColor="#1a1a2e" sectionSize={2} sectionThickness={1} sectionColor="#2a2a4e" fadeDistance={15} infiniteGrid />
-      <OrbitControls target={[0, 2, 0]} maxPolarAngle={Math.PI * 0.85} minDistance={2} maxDistance={15} />
+      <Gymnast
+        pose={pose}
+        mode={needsBar ? "hanging" : "standing"}
+        barHeight={2.8}
+      />
+      <Grid
+        position={[0, 0.01, 0]}
+        args={[20, 20]}
+        cellSize={0.5}
+        cellThickness={0.5}
+        cellColor="#1a1a2e"
+        sectionSize={2}
+        sectionThickness={1}
+        sectionColor="#2a2a4e"
+        fadeDistance={15}
+        infiniteGrid
+      />
+      <OrbitControls
+        target={[0, 2, 0]}
+        maxPolarAngle={Math.PI * 0.85}
+        minDistance={2}
+        maxDistance={15}
+      />
     </>
   )
 }
@@ -31,7 +55,10 @@ function SceneContent({ element, playheadMs }: ViewportProps) {
 export function Viewport({ element, playheadMs }: ViewportProps) {
   return (
     <div className="w-full h-full bg-zinc-900">
-      <Canvas camera={{ position: [0, 2, 6], fov: 50, near: 0.1, far: 100 }} gl={{ powerPreference: "high-performance", antialias: true }}>
+      <Canvas
+        camera={{ position: [0, 2, 6], fov: 50, near: 0.1, far: 100 }}
+        gl={{ powerPreference: "high-performance", antialias: true }}
+      >
         <color attach="background" args={["#1a1a1a"]} />
         <ambientLight intensity={0.5} />
         <directionalLight position={[5, 8, 5]} intensity={1} />

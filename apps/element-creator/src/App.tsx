@@ -1,37 +1,12 @@
 import { useState, useCallback, useMemo } from "react"
 import type { Element, Keyframe, Apparatus, Difficulty } from "@gym/elements-db"
-import { ALL_APPARATUS, APPARATUS_LABELS, HANG_BOTH, STAND, ANY_ANGLE } from "@gym/elements-db"
-import { getHangingPositions, getStandingPositions } from "@gym/gymnast-body"
-import { apparatusNeedsBar } from "@gym/elements-db"
-import { Timeline } from "./components/Timeline"
-import { Inspector } from "./components/Inspector"
-import { Viewport } from "./components/Viewport"
+import { ALL_APPARATUS, APPARATUS_LABELS, apparatusNeedsBar } from "@gym/elements-db"
 import { encodeElement, decodeElement } from "@gym/elements-db"
-
-function defaultRootPosition(apparatus: Apparatus): [number, number, number] {
-  const positions = apparatusNeedsBar(apparatus) ? getHangingPositions(2.8) : getStandingPositions()
-  const root = positions["torso-upper"] ?? [0, 0, 0]
-  return [root[0], root[1], root[2]]
-}
-
-function createEmptyElement(apparatus: Apparatus): Element {
-  const rootPos = defaultRootPosition(apparatus)
-  return {
-    id: "",
-    name: "Untitled",
-    figCode: "-",
-    difficulty: "A",
-    apparatus,
-    description: "",
-    duration: 1000,
-    keyframes: [
-      { time: 0, rootPosition: rootPos, rootRotation: 0, joints: {}, grip: apparatusNeedsBar(apparatus) ? "both" : "none" },
-    ],
-    interpolation: "linear",
-    entryCondition: { support: apparatusNeedsBar(apparatus) ? HANG_BOTH : STAND, barAngleRange: ANY_ANGLE },
-    exitState: { support: apparatusNeedsBar(apparatus) ? HANG_BOTH : STAND, barAngleRange: ANY_ANGLE },
-  }
-}
+import { Timeline } from "./features/timeline/components/Timeline"
+import { Inspector } from "./features/inspector/components/Inspector"
+import { Viewport } from "./features/viewport/components/Viewport"
+import { createEmptyElement } from "./features/editor/helpers/create-empty-element"
+import { defaultRootPosition } from "./features/editor/helpers/default-root-position"
 
 export function App() {
   const [apparatus, setApparatus] = useState<Apparatus>("high-bar")
