@@ -6,6 +6,7 @@ interface ElementPickerProps {
   selectedApparatus: Apparatus
   onSelectApparatus: (apparatus: Apparatus) => void
   onAdd: (elementId: string) => void
+  onOpenCreator?: () => void
 }
 
 const DIFFICULTY_COLORS: Record<string, string> = {
@@ -20,7 +21,7 @@ const DIFFICULTY_COLORS: Record<string, string> = {
   I: "bg-pink-800",
 }
 
-export function ElementPicker({ elements, selectedApparatus, onSelectApparatus, onAdd }: ElementPickerProps) {
+export function ElementPicker({ elements, selectedApparatus, onSelectApparatus, onAdd, onOpenCreator }: ElementPickerProps) {
   const filtered = elements.filter((el) => el.apparatus === selectedApparatus)
 
   return (
@@ -47,9 +48,19 @@ export function ElementPicker({ elements, selectedApparatus, onSelectApparatus, 
       </div>
 
       <div className="p-3 border-b border-zinc-800">
-        <h2 className="text-sm font-semibold text-zinc-200 uppercase tracking-wide">
-          Elements
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-zinc-200 uppercase tracking-wide">
+            Elements
+          </h2>
+          {onOpenCreator && (
+            <button
+              onClick={onOpenCreator}
+              className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-700 hover:bg-emerald-600 text-white transition-colors"
+            >
+              + Create
+            </button>
+          )}
+        </div>
         <p className="text-xs text-zinc-500 mt-1">Click to add to routine</p>
       </div>
 

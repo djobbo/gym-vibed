@@ -1,48 +1,40 @@
-import type { JointTarget, PoseMap, SupportConfig, GripState } from "./types"
+import type { JointAngles, JointName, SupportConfig, GripState } from "./types"
 
-export function jt(angle: number, stiffness = 200, damping = 50): JointTarget {
-  return { angle, stiffness, damping }
-}
-
-export function symmetricPose(opts: {
+export function symmetricJoints(opts: {
   shoulder?: number
   elbow?: number
   hip?: number
   knee?: number
   neck?: number
-  stiffness?: number
-  damping?: number
-}): PoseMap {
-  const s = opts.stiffness ?? 200
-  const d = opts.damping ?? 50
-  const pose: Record<string, JointTarget> = {}
-
-  if (opts.neck !== undefined) pose["neck"] = jt(opts.neck, s * 0.5, d)
+}): JointAngles {
+  const joints: JointAngles = {}
+  if (opts.neck !== undefined) joints["neck"] = opts.neck
   if (opts.shoulder !== undefined) {
-    pose["shoulder-L"] = jt(opts.shoulder, s, d)
-    pose["shoulder-R"] = jt(opts.shoulder, s, d)
+    joints["shoulder-L"] = opts.shoulder
+    joints["shoulder-R"] = opts.shoulder
   }
   if (opts.elbow !== undefined) {
-    pose["elbow-L"] = jt(opts.elbow, s, d)
-    pose["elbow-R"] = jt(opts.elbow, s, d)
+    joints["elbow-L"] = opts.elbow
+    joints["elbow-R"] = opts.elbow
   }
   if (opts.hip !== undefined) {
-    pose["hip-L"] = jt(opts.hip, s, d)
-    pose["hip-R"] = jt(opts.hip, s, d)
+    joints["hip-L"] = opts.hip
+    joints["hip-R"] = opts.hip
   }
   if (opts.knee !== undefined) {
-    pose["knee-L"] = jt(opts.knee, s, d)
-    pose["knee-R"] = jt(opts.knee, s, d)
+    joints["knee-L"] = opts.knee
+    joints["knee-R"] = opts.knee
   }
-
-  return pose as PoseMap
+  return joints
 }
 
-export const hangBoth = (grip: GripState = "both"): SupportConfig =>
-  ({ type: "hang", grip })
+export function hangBoth(grip: GripState = "both"): SupportConfig {
+  return { type: "hang", grip }
+}
 
-export const supportBoth = (grip: GripState = "both"): SupportConfig =>
-  ({ type: "support", grip })
+export function supportBoth(grip: GripState = "both"): SupportConfig {
+  return { type: "support", grip }
+}
 
 export const stand: SupportConfig = { type: "stand" }
 export const flight: SupportConfig = { type: "flight" }

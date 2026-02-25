@@ -7,7 +7,7 @@ interface PlaybackControlsProps {
   speed: number
   onSpeedChange: (speed: number) => void
   currentElement: string
-  currentPhase: string
+  timeInElement: string
   dScore: number
   followCamera: boolean
   onToggleFollow: () => void
@@ -94,7 +94,7 @@ export function PlaybackControls({
             Element: <span className="text-zinc-200">{currentElement || "-"}</span>
           </div>
           <div className="text-zinc-500">
-            Phase: <span className="text-zinc-200">{currentPhase || "-"}</span>
+            Time: <span className="text-zinc-200">{timeInElement || "-"}</span>
           </div>
           <div className="text-zinc-500">
             D-Score: <span className="text-amber-400 font-mono">{dScore.toFixed(1)}</span>

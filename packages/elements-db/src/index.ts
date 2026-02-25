@@ -1,9 +1,6 @@
 export {
   Element,
-  Phase,
-  TransitionCondition,
-  PoseMap,
-  JointTarget,
+  Keyframe,
   JointName,
   GripState,
   Difficulty,
@@ -16,6 +13,7 @@ export {
   SupportAbove,
   SupportStand,
   SupportFlight,
+  InterpolationMode,
   gripFromSupport,
   apparatusNeedsBar,
   HANG_BOTH,
@@ -31,51 +29,19 @@ export {
 } from "./types"
 export type {
   Element as ElementType,
-  Phase as PhaseType,
-  PoseMap as PoseMapType,
-  JointTarget as JointTargetType,
+  Keyframe as KeyframeType,
+  JointAngles,
+  JointAngles as JointAnglesType,
   GripState as GripStateType,
   Difficulty as DifficultyType,
   JointName as JointNameType,
   Apparatus as ApparatusType,
   SupportConfig as SupportConfigType,
+  InterpolationMode as InterpolationModeType,
 } from "./types"
 
-export { getAllElements, getElementById, getElementsByApparatus } from "./registry"
-export { jt, symmetricPose } from "./helpers"
+export { getAllElements, getElementById, getElementsByApparatus, registerElement } from "./registry"
+export { symmetricJoints, hangBoth, supportBoth, stand, flight } from "./helpers"
+export { encodeElement, decodeElement } from "./serialization"
 
 export { ElementsDb, ElementsDbLive } from "./service"
-
-export { hang } from "./elements/hang"
-export { swing } from "./elements/swing"
-export { backGiant } from "./elements/back-giant"
-export { frontGiant } from "./elements/front-giant"
-export { stalder } from "./elements/stalder"
-export { basicDismount } from "./elements/basic-dismount"
-
-export { floorStanding } from "./elements/floor-standing"
-export { floorForwardRoll } from "./elements/floor-forward-roll"
-export { floorBackTuck } from "./elements/floor-back-tuck"
-
-export { pommelCircle } from "./elements/pommel-circle"
-export { pommelScissor } from "./elements/pommel-scissor"
-export { pommelDismount } from "./elements/pommel-dismount"
-
-export { ringsHang } from "./elements/rings-hang"
-export { ringsSwing } from "./elements/rings-swing"
-export { ringsDismount } from "./elements/rings-dismount"
-
-export { vaultHandspring } from "./elements/vault-handspring"
-export { vaultTsukahara } from "./elements/vault-tsukahara"
-
-export { pbSwing } from "./elements/pb-swing"
-export { pbStutz } from "./elements/pb-stutz"
-export { pbDismount } from "./elements/pb-dismount"
-
-export { ubKip } from "./elements/ub-kip"
-export { ubGiant } from "./elements/ub-giant"
-export { ubDismount } from "./elements/ub-dismount"
-
-export { beamMount } from "./elements/beam-mount"
-export { beamBackWalkover } from "./elements/beam-back-walkover"
-export { beamDismount } from "./elements/beam-dismount"

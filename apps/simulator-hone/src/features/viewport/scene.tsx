@@ -1,8 +1,9 @@
-import { useRef, type ReactNode } from "react"
-import { Canvas } from "@react-three/fiber"
+import { type ReactNode } from "react"
+import * as THREE from "three/webgpu"
+import { Canvas, extend } from "@react-three/fiber"
 import { OrbitControls, Grid } from "@react-three/drei"
-import { Physics, type RapierRigidBody } from "@react-three/rapier"
 import { Gymnast, type GymnastHandle, type GymnastMode } from "@gym/gymnast-body"
+import type { InterpolatedPose } from "@gym/gymnast-body"
 import { apparatusNeedsBar, type Apparatus } from "@gym/elements-db"
 import { HighBar } from "./high-bar"
 import { UnevenBars } from "./uneven-bars"
@@ -15,28 +16,24 @@ import { FloorArea } from "./floor-area"
 import { Ground } from "./ground"
 import { FollowCamera } from "./follow-camera"
 
-function ApparatusModel({
-  apparatus,
-  barRef,
-}: {
-  apparatus: Apparatus
-  barRef: React.RefObject<RapierRigidBody | null>
-}) {
+extend(THREE as any)
+
+function ApparatusModel({ apparatus }: { apparatus: Apparatus }) {
   switch (apparatus) {
     case "high-bar":
-      return <HighBar ref={barRef} />
+      return <HighBar />
     case "uneven-bars":
-      return <UnevenBars ref={barRef} />
+      return <UnevenBars />
     case "parallel-bars":
-      return <ParallelBars ref={barRef} />
+      return <ParallelBars />
     case "still-rings":
-      return <StillRings ref={barRef} />
+      return <StillRings />
     case "pommel-horse":
-      return <PommelHorse ref={barRef} />
+      return <PommelHorse />
     case "vault":
-      return <VaultTable ref={barRef} />
+      return <VaultTable />
     case "balance-beam":
-      return <BalanceBeam ref={barRef} />
+      return <BalanceBeam />
     case "floor":
       return <FloorArea />
   }
@@ -52,33 +49,37 @@ const BAR_HEIGHTS: Partial<Record<Apparatus, number>> = {
 function SceneContent({
   apparatus,
   gymnastRef,
+  pose,
   driverSlot,
   followCamera,
+  cameraTarget,
 }: {
   apparatus: Apparatus
   gymnastRef: React.RefObject<GymnastHandle | null>
+  pose: InterpolatedPose | null
   driverSlot?: ReactNode
   followCamera: boolean
+  cameraTarget?: [number, number, number]
 }) {
-  const barRef = useRef<RapierRigidBody>(null)
   const needsBar = apparatusNeedsBar(apparatus)
   const mode: GymnastMode = needsBar ? "hanging" : "standing"
   const barHeight = BAR_HEIGHTS[apparatus] ?? 2.8
 
   return (
     <>
-      <Physics gravity={[0, -9.81, 0]} timeStep={1 / 120}>
-        <ApparatusModel apparatus={apparatus} barRef={barRef} />
-        <Ground />
-        <Gymnast
-          ref={gymnastRef}
-          barRef={needsBar ? barRef : undefined}
-          barHeight={barHeight}
-          mode={mode}
-        />
-        {driverSlot}
-      </Physics>
-      <FollowCamera gymnastRef={gymnastRef} enabled={followCamera} />
+      <ApparatusModel apparatus={apparatus} />
+      <Ground />
+      <Gymnast
+        ref={gymnastRef}
+        pose={pose}
+        barHeight={barHeight}
+        mode={mode}
+      />
+      {driverSlot}
+      <FollowCamera
+        target={cameraTarget}
+        enabled={followCamera}
+      />
     </>
   )
 }
@@ -86,13 +87,17 @@ function SceneContent({
 export function Scene({
   apparatus = "high-bar",
   gymnastRef,
-  driverSlot,
+  pose = null,
   followCamera = false,
+  cameraTarget,
+  driverSlot,
 }: {
   apparatus?: Apparatus
   gymnastRef: React.RefObject<GymnastHandle | null>
-  driverSlot?: ReactNode
+  pose?: InterpolatedPose | null
   followCamera?: boolean
+  cameraTarget?: [number, number, number]
+  driverSlot?: ReactNode
 }) {
   return (
     <Canvas
@@ -107,19 +112,20 @@ export function Scene({
         })
       }}
     >
-      <color attach="background" args={["#111"]} />
+      <color attach="background" args={["#eee"]} />
 
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 8, 5]} intensity={1.0} />
       <pointLight position={[-3, 4, -2]} intensity={0.3} />
 
-      {/* key forces full Physics remount when apparatus changes */}
       <SceneContent
         key={apparatus}
         apparatus={apparatus}
         gymnastRef={gymnastRef}
+        pose={pose}
         driverSlot={driverSlot}
         followCamera={followCamera}
+        cameraTarget={cameraTarget}
       />
 
       <Grid

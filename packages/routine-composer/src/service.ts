@@ -1,7 +1,7 @@
 import { Effect, Layer, Option, ServiceMap } from "effect"
 import { ElementsDb } from "@gym/elements-db"
 import type { Element } from "@gym/elements-db"
-import type { Program, SimulationState, RunnerCallbacks } from "./types"
+import type { Program, SimulationState } from "./types"
 import { validateSequence } from "./validator"
 import { computeDScore } from "./scoring"
 import { createSimState, tick } from "./runner"
@@ -13,7 +13,6 @@ export class RoutineComposer extends ServiceMap.Service<RoutineComposer, {
     program: Program,
     state: SimulationState,
     deltaMs: number,
-    callbacks: RunnerCallbacks,
   ) => SimulationState
 }>()("@gym/routine-composer/RoutineComposer") {}
 

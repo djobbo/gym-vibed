@@ -1,43 +1,36 @@
-import { useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import * as THREE from "three";
-import type { GymnastHandle } from "@gym/gymnast-body";
+import { useRef } from "react"
+import { useFrame, useThree } from "@react-three/fiber"
+import * as THREE from "three"
 
 interface FollowCameraProps {
-  gymnastRef: React.RefObject<GymnastHandle | null>;
-  enabled: boolean;
-  distance?: number;
+  target?: [number, number, number]
+  enabled: boolean
+  distance?: number
 }
 
-const _target = new THREE.Vector3();
-const _pos = new THREE.Vector3();
+const _target = new THREE.Vector3()
+const _pos = new THREE.Vector3()
 
 export function FollowCamera({
-  gymnastRef,
+  target,
   enabled,
   distance = 5,
 }: FollowCameraProps) {
-  const { camera } = useThree();
-  const smoothTarget = useRef(new THREE.Vector3(0, 2, 0));
+  const { camera } = useThree()
+  const smoothTarget = useRef(new THREE.Vector3(0, 2, 0))
 
   useFrame(() => {
-    if (!enabled) return;
-    const gymnast = gymnastRef.current;
-    if (!gymnast) return;
-
-    const [cx, cy, cz] = gymnast.getCenterOfMass();
-    _target.set(cx, cy, cz);
-
-    smoothTarget.current.lerp(_target, 0.05);
-
+    if (!enabled || !target) return
+    _target.set(target[0], target[1], target[2])
+    smoothTarget.current.lerp(_target, 0.05)
     _pos.set(
       smoothTarget.current.x,
       smoothTarget.current.y,
       smoothTarget.current.z + distance,
-    );
-    camera.position.lerp(_pos, 0.05);
-    camera.lookAt(smoothTarget.current);
-  });
+    )
+    camera.position.lerp(_pos, 0.05)
+    camera.lookAt(smoothTarget.current)
+  })
 
-  return null;
+  return null
 }

@@ -1,4 +1,4 @@
-export type { Program, SimulationState, RunnerCallbacks } from "./types"
+export type { Program, SimulationState } from "./types"
 export { UnknownElementError, TransitionError } from "./errors"
 export { composeProgram } from "./composer"
 export { validateTransition, validateSequence } from "./validator"

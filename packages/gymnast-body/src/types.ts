@@ -1,4 +1,4 @@
-export type { JointName, JointTarget, PoseMap, GripState } from "@gym/elements-db"
+export type { JointName, JointAngles, GripState } from "@gym/elements-db"
 
 export type SegmentName =
   | "head"

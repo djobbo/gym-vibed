@@ -1,4 +1,5 @@
 {
   "extends": "@gym/tsconfig/base.json",
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/elements"]
 }

@@ -1,4 +1,6 @@
 export { Gymnast, type GymnastHandle, type GymnastMode } from "./gymnast"
 export { SEGMENTS, JOINTS, getHangingPositions, getStandingPositions } from "./skeleton"
+export { solveFK, interpolateKeyframes } from "./fk"
+export type { SegmentTransform, InterpolatedPose } from "./fk"
 export type { SegmentName, SegmentDef, JointDef } from "./types"
-export type { JointName, JointTarget, PoseMap, GripState } from "./types"
+export type { JointName, JointAngles, GripState } from "./types"

@@ -60,15 +60,11 @@ export function apparatusNeedsBar(apparatus: Apparatus): boolean {
     || apparatus === "still-rings"
 }
 
-export const JointTarget = Schema.Struct({
-  angle: Schema.Number,
-  stiffness: Schema.Number,
-  damping: Schema.Number,
-})
-export type JointTarget = typeof JointTarget.Type
+// --- Joint angles (keyframe format: angle only, no stiffness/damping) ---
 
-export const PoseMap = Schema.Record(JointName, JointTarget)
-export type PoseMap = typeof PoseMap.Type
+export type JointAngles = Partial<Record<JointName, number>>
+
+const JointAnglesSchema = Schema.Record(Schema.String, Schema.Number)
 
 // --- Support configuration ---
 
@@ -104,62 +100,6 @@ export const SUPPORT_BOTH: SupportConfig = { type: "support", grip: "both" }
 export const STAND: SupportConfig = { type: "stand" }
 export const FLIGHT: SupportConfig = { type: "flight" }
 
-// --- Transition conditions ---
-
-export const BarAngleTransition = Schema.Struct({
-  type: Schema.tag("bar-angle"),
-  threshold: Schema.Number,
-  direction: Schema.Literals(["cw", "ccw"]),
-})
-
-export const AngularVelocityTransition = Schema.Struct({
-  type: Schema.tag("angular-velocity"),
-  min: Schema.Number,
-})
-
-export const HeightTransition = Schema.Struct({
-  type: Schema.tag("height"),
-  threshold: Schema.Number,
-  comparison: Schema.Literals(["above", "below"]),
-})
-
-export const DurationTransition = Schema.Struct({
-  type: Schema.tag("duration"),
-  ms: Schema.Number,
-})
-
-export const BodyAngleTransition = Schema.Struct({
-  type: Schema.tag("body-angle"),
-  threshold: Schema.Number,
-  direction: Schema.Literals(["cw", "ccw"]),
-})
-
-export const VelocityTransition = Schema.Struct({
-  type: Schema.tag("velocity"),
-  axis: Schema.Literals(["x", "y", "any"]),
-  min: Schema.Number,
-})
-
-export const TransitionCondition = Schema.Union([
-  BarAngleTransition,
-  AngularVelocityTransition,
-  HeightTransition,
-  DurationTransition,
-  BodyAngleTransition,
-  VelocityTransition,
-])
-export type TransitionCondition = typeof TransitionCondition.Type
-
-// --- Phase ---
-
-export const Phase = Schema.Struct({
-  name: Schema.String,
-  pose: PoseMap,
-  support: SupportConfig,
-  transition: TransitionCondition,
-})
-export type Phase = typeof Phase.Type
-
 // --- Entry / Exit conditions ---
 
 export const BarAngleRange = Schema.Tuple([Schema.Number, Schema.Number])
@@ -179,6 +119,22 @@ export const ExitState = Schema.Struct({
 })
 export type ExitState = typeof ExitState.Type
 
+// --- Keyframe ---
+
+export const Keyframe = Schema.Struct({
+  time: Schema.Number,
+  rootPosition: Schema.Tuple([Schema.Number, Schema.Number, Schema.Number]),
+  rootRotation: Schema.Number,
+  joints: JointAnglesSchema,
+  grip: GripState,
+})
+export type Keyframe = typeof Keyframe.Type
+
+// --- Interpolation ---
+
+export const InterpolationMode = Schema.Literals(["linear", "catmull-rom"])
+export type InterpolationMode = typeof InterpolationMode.Type
+
 // --- Element ---
 
 export const Element = Schema.Struct({
@@ -188,7 +144,9 @@ export const Element = Schema.Struct({
   difficulty: Difficulty,
   apparatus: Apparatus,
   description: Schema.String,
-  phases: Schema.Array(Phase),
+  duration: Schema.Number,
+  keyframes: Schema.Array(Keyframe),
+  interpolation: InterpolationMode,
   entryCondition: EntryCondition,
   exitState: ExitState,
 })
